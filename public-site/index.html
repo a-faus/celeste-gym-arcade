@@ -49,7 +49,7 @@
   <header>
     <p class="eyebrow">Celeste browser launchers</p>
     <h1>Gym Arcade</h1>
-    <p>Pick a gym or a hard map and open its own launcher. The list brings together Spring Collab gyms, Grandmaster maps, Hell Gym, Ranked, and Mauve (Old).</p>
+    <p>Pick a gym or hard map and open its own launcher. The list brings together every Spring Collab 2020 gym, all six Strawberry Jam gyms, Acorn Collab maps, Grandmaster maps, Hell Gym, Ranked, and Mauve (Old).</p>
     <p>There are <strong id="launcher-count">0</strong> ready-to-play launchers in this directory.</p>
   </header>
   <main>
@@ -69,19 +69,15 @@
 
     <section aria-labelledby="sj-title">
       <h2 id="sj-title">Strawberry Jam gyms</h2>
-      <p class="section-note">The current release contains six gym maps, from Prologue through Grandmaster. Their individual browser launchers are still being prepared.</p>
+      <p class="section-note">Each Play button opens a separate direct-start launcher for its selected gym, from Prologue through Grandmaster.</p>
       <div id="strawberry" class="grid"></div>
     </section>
 
     <section aria-labelledby="acorn-title">
       <h2 id="acorn-title">Acorn Collab</h2>
-      <p class="section-note">The release archive I checked contains Acorn Collab maps and a lobby, with no separate Gym map. I have left it out of the gym launch buttons instead of labeling one of its regular maps as a gym.</p>
-      <article class="card" data-kind="special">
-        <span class="tag">Map pack</span>
-        <h3>Acorn Collab</h3>
-        <p>Open the official release to browse its map pack and requirements.</p>
-        <div class="actions"><a class="source" href="https://gamebanana.com/mods/727812" target="_blank" rel="noopener noreferrer">Official Acorn Collab page</a></div>
-      </article>
+      <p class="section-note">The verified Acorn archive has one lobby and 21 regular maps, with no separate Gym folder. Each lobby/map button has its own direct-start browser launcher.</p>
+      <div id="acorn" class="grid"></div>
+      <p class="section-note"><a href="https://gamebanana.com/mods/727812" target="_blank" rel="noopener noreferrer">Official Acorn Collab release and credits</a></p>
     </section>
 
     <aside class="note">
@@ -114,11 +110,23 @@
       {name:'Mauve (Old)', group:'Custom map', detail:'Dedicated browser launcher that enters Mauve (Old) after setup.', kind:'special', href:'https://a-faus.github.io/celeste-mauve-old/', source:'https://www.hardclears.com/maps/mauve-old', sourceName:'Map page'}
     ];
     const strawberry = [
-      ['Prologue Gym','Prologue'],['Beginner Gym','Beginner'],['Intermediate Gym','Intermediate'],
-      ['Advanced Gym','Advanced'],['Expert Gym','Expert'],['Grandmaster Gym','Grandmaster']
+      ['Prologue Gym','Prologue','prologue'],['Beginner Gym','Beginner','beginner'],['Intermediate Gym','Intermediate','intermediate'],
+      ['Advanced Gym','Advanced','advanced'],['Expert Gym','Expert','expert'],['Grandmaster Gym','Grandmaster','grandmaster']
+    ];
+    const acorn = [
+      ['Acorn Collab Lobby','lobby','lobby'],
+      ['1-ForgAcorn','1-forgacorn','map'],['1-Rotunmd','1-rotunmd','map'],['54','54','map'],
+      ['Abstract','abstract','map'],['AHighSpeedGameOfBallin','ahighspeedgameofballin','map'],
+      ['AstralAdventure','astraladventure','map'],['AuroraAscent','auroraascent','map'],['Booster Temple','booster-temple','map'],
+      ['BrokenAirway','brokenairway','map'],['CosmicVelocity','cosmicvelocity','map'],['dash in','dash-in','map'],
+      ['DearFishy','dearfishy','map'],['hyperslam','hyperslam','map'],['Icy Purgatory','icy-purgatory','map'],
+      ['NextLevel','nextlevel','map'],['NostalgicTown','nostalgictown','map'],['PICO9','pico9','map'],
+      ['Skyedust','skyedust','map'],['Squished Summit','squished-summit','map'],['Time120','time120','map'],
+      ['ZZ-Heartside','zz-heartside','map']
     ];
     const launchersRoot = document.querySelector('#launchers');
     const strawberryRoot = document.querySelector('#strawberry');
+    const acornRoot = document.querySelector('#acorn');
     const search = document.querySelector('#search');
     const filters = [...document.querySelectorAll('[data-filter]')];
     let filter = 'all';
@@ -141,13 +149,17 @@
       return card;
     }
     launchers.forEach(item => launchersRoot.append(makeCard(item)));
-    strawberry.forEach(([name,tier]) => strawberryRoot.append(makeCard({name,group:`Strawberry Jam · ${tier}`,detail:'Gym map verified in the current Strawberry Jam package. A separate browser launcher still needs to be built.',kind:'gym',source:'https://gamebanana.com/mods/424541',sourceName:'Official release'},true)));
-    document.querySelector('#launcher-count').textContent=String(launchers.length);
+    const strawberryRootUrl = 'https://a-faus.github.io/celeste-strawberry-jam-gyms/game.html?mode=strawberry-jam&gym=';
+    strawberry.forEach(([name,tier,key]) => strawberryRoot.append(makeCard({name,group:`Strawberry Jam · ${tier}`,detail:`Direct-start browser launcher for the ${tier} Gym.`,kind:'gym',href:`${strawberryRootUrl}${key}&mods=1&prepatched=1&autoplay=1`,source:'https://gamebanana.com/mods/424541',sourceName:'Official release'})));
+    const acornRootUrl = 'https://a-faus.github.io/celeste-acorn-collab-launchers/game.html?mode=acorn-collab&map=';
+    acorn.forEach(([name,key,type]) => acornRoot.append(makeCard({name,group:type==='lobby'?'Acorn Collab · Lobby':'Acorn Collab · Map',detail:type==='lobby'?'Direct start in the Acorn Collab lobby.':'Direct start in this Acorn Collab map.',kind:'special',href:`${acornRootUrl}${encodeURIComponent(key)}&mods=1&prepatched=1&autoplay=1`,source:'https://gamebanana.com/mods/727812',sourceName:'Official release'})));
+    document.querySelector('#launcher-count').textContent=String(launchers.length + strawberry.length + acorn.length);
     function update() {
       const term=search.value.trim().toLowerCase();
       document.querySelectorAll('.grid .card').forEach(card => {
-        const isActive=card.closest('#launchers');
-        card.hidden=(filter!=='all' && (!isActive || card.dataset.kind!==filter)) || !card.dataset.search.includes(term);
+      const grid=card.closest('.grid');
+      const filterable=grid && ['launchers','strawberry','acorn'].includes(grid.id);
+      card.hidden=(filter!=='all' && (!filterable || card.dataset.kind!==filter)) || !card.dataset.search.includes(term);
       });
     }
     search.addEventListener('input',update);

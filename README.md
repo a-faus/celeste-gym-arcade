@@ -4,11 +4,11 @@ A static directory of dedicated Celeste browser launchers.
 
 Open the directory at https://a-faus.github.io/celeste-gym-arcade/.
 
-The ready list currently has five direct Spring Collab 2020 gym starts, nine dedicated Spring Collab Grandmaster map launchers, Ultra Difficult, Hell Gym, Celeste Ranked, and Mauve (Old). The Strawberry Jam section identifies its six gym maps and marks their browser launchers as in progress. This page links to Acorn Collab's official release, which has no separate gym map in the inspected archive.
+The directory currently lists 46 individual launchers. It has five direct Spring Collab 2020 gym starts, six direct Strawberry Jam gym starts, the Acorn Collab lobby plus 21 direct-start maps, nine Spring Collab Grandmaster maps, Ultra Difficult, Hell Gym, Celeste Ranked, and Mauve (Old). The checked Acorn Collab archive has no separate Gym folder, so its launcher entries are labeled as a lobby and maps.
 
 ## Saves and browser use
 
-Compatible a-faus launchers use browser-local progress on this device and browser profile. Saves do not upload or sync between devices. Keep one Celeste launcher open at a time. The first use downloads shared game data and may need around 2 GB of browser storage.
+Compatible a-faus launchers use browser-local progress on this device and browser profile. Saves do not upload or sync between devices. Keep one Celeste launcher open at a time. Strawberry Jam adds about 1.2 GB and Acorn Collab about 310 MB of required official mod packages on a new profile, in addition to the shared Celeste browser data.
 
 ## Deploying
 
