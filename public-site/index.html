@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#16111e">
+  <meta name="description" content="A collection of Celeste browser launchers for custom gyms, Grandmaster maps, and other modded levels.">
+  <title>Celeste Gym Arcade</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#100d17; color:#f7f1ff; --berry:#ff779d; --mint:#7ee6cf; --gold:#ffd17e; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 14% -4%,#642b5290,transparent 38%),radial-gradient(ellipse at 100% 14%,#24594c80,transparent 32%),#100d17; }
+    header, main, footer { width:min(1160px,calc(100% - 32px)); margin-inline:auto; }
+    header { padding:44px 0 24px; }
+    .eyebrow { color:var(--mint); letter-spacing:.16em; text-transform:uppercase; font-size:.74rem; font-weight:800; }
+    h1 { font-size:clamp(2.5rem,7vw,5.7rem); line-height:.98; margin:12px 0 18px; letter-spacing:-.055em; }
+    header p { max-width:700px; color:#d6cede; line-height:1.65; font-size:1.08rem; }
+    .toolbar { position:sticky; top:0; z-index:2; margin:20px 0 32px; padding:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:#17131de8; border:1px solid #ffffff20; border-radius:16px; backdrop-filter:blur(14px); }
+    input[type=search] { flex:1 1 250px; min-height:44px; padding:10px 14px; border-radius:11px; border:1px solid #ffffff26; background:#0f0c15; color:#fff; font:inherit; }
+    .filter { min-height:42px; padding:9px 13px; border:1px solid #ffffff22; border-radius:10px; background:#27212e; color:#eee4f4; font:inherit; cursor:pointer; }
+    .filter[aria-pressed=true] { background:var(--mint); border-color:var(--mint); color:#10201f; font-weight:800; }
+    section { margin:38px 0 50px; }
+    h2 { font-size:1.55rem; margin:0 0 8px; }
+    .section-note { color:#bdb4c6; margin:0 0 18px; line-height:1.6; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
+    .card { min-height:226px; padding:20px; border:1px solid #ffffff20; border-radius:18px; background:linear-gradient(145deg,#27202eeb,#16121ce8); box-shadow:0 12px 40px #0004; display:flex; flex-direction:column; }
+    .card[data-kind="gym"] { border-top:2px solid var(--gold); }
+    .card[data-kind="grandmaster"] { border-top:2px solid var(--berry); }
+    .card[data-kind="special"] { border-top:2px solid var(--mint); }
+    .tag { align-self:flex-start; color:#17131b; border-radius:999px; padding:4px 9px; background:var(--gold); font-size:.72rem; font-weight:850; letter-spacing:.06em; text-transform:uppercase; }
+    .card[data-kind="grandmaster"] .tag { background:#ff9db7; }
+    .card[data-kind="special"] .tag { background:var(--mint); }
+    .card h3 { margin:14px 0 7px; font-size:1.2rem; }
+    .card p { color:#c8bfce; line-height:1.5; font-size:.92rem; margin:0 0 14px; }
+    .actions { display:flex; align-items:center; gap:14px; margin-top:auto; padding-top:10px; }
+    .play { text-decoration:none; padding:11px 14px; border-radius:10px; background:var(--berry); color:#24121a; font-weight:850; }
+    .play:hover,.play:focus-visible { background:#ffa4bc; outline:2px solid white; outline-offset:2px; }
+    .source { color:#d7d0df; font-size:.84rem; }
+    .source:hover { color:white; }
+    .status { color:var(--gold); font-weight:750; font-size:.84rem; }
+    .note { padding:20px; border:1px solid #ffffff20; border-radius:16px; background:#191520c9; color:#d2c9db; line-height:1.6; }
+    .note strong { color:#fff; }
+    footer { color:#a99fb1; padding:8px 0 40px; font-size:.85rem; line-height:1.65; }
+    [hidden] { display:none !important; }
+    @media(max-width:620px) { header { padding-top:30px; } .toolbar { position:static; } .filter { flex:1 1 42%; } .card { min-height:210px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">Celeste browser launchers</p>
+    <h1>Gym Arcade</h1>
+    <p>Pick a gym or a hard map and open its own launcher. The list brings together Spring Collab gyms, Grandmaster maps, Hell Gym, Ranked, and Mauve (Old).</p>
+    <p>There are <strong id="launcher-count">0</strong> ready-to-play launchers in this directory.</p>
+  </header>
+  <main>
+    <nav class="toolbar" aria-label="Filter launchers">
+      <input id="search" type="search" placeholder="Search gyms and maps" aria-label="Search gyms and maps">
+      <button class="filter" type="button" data-filter="all" aria-pressed="true">All launchers</button>
+      <button class="filter" type="button" data-filter="gym" aria-pressed="false">Practice gyms</button>
+      <button class="filter" type="button" data-filter="grandmaster" aria-pressed="false">Grandmaster</button>
+      <button class="filter" type="button" data-filter="special" aria-pressed="false">Other modes</button>
+    </nav>
+
+    <section aria-labelledby="ready-title">
+      <h2 id="ready-title">Ready to launch</h2>
+      <p class="section-note">Each Play button opens that launcher’s page. Spring Collab gym buttons start directly in their selected gym.</p>
+      <div id="launchers" class="grid"></div>
+    </section>
+
+    <section aria-labelledby="sj-title">
+      <h2 id="sj-title">Strawberry Jam gyms</h2>
+      <p class="section-note">The current release contains six gym maps, from Prologue through Grandmaster. Their individual browser launchers are still being prepared.</p>
+      <div id="strawberry" class="grid"></div>
+    </section>
+
+    <section aria-labelledby="acorn-title">
+      <h2 id="acorn-title">Acorn Collab</h2>
+      <p class="section-note">The release archive I checked contains Acorn Collab maps and a lobby, with no separate Gym map. I have left it out of the gym launch buttons instead of labeling one of its regular maps as a gym.</p>
+      <article class="card" data-kind="special">
+        <span class="tag">Map pack</span>
+        <h3>Acorn Collab</h3>
+        <p>Open the official release to browse its map pack and requirements.</p>
+        <div class="actions"><a class="source" href="https://gamebanana.com/mods/727812" target="_blank" rel="noopener noreferrer">Official Acorn Collab page</a></div>
+      </article>
+    </section>
+
+    <aside class="note">
+      <strong>Saves and browser support</strong><br>
+      Progress is saved locally in the same browser profile on this device and can be reused by the compatible a-faus launchers. It does not sync to another device or browser profile. Close another Celeste launcher before starting a different one. The game runs in the browser, with no local Celeste installation required. A first launch downloads shared game data and may take a while.
+    </aside>
+  </main>
+  <footer>Unofficial community launcher directory. Celeste and each community map remain the property of their respective creators. Launcher sites include their own credits, source links, and dependency notices.</footer>
+  <script>
+    const springBase = 'https://a-faus.github.io/celeste-spring-collab-2020-low-spec/game.html?mode=spring-collab&gym=1&scale=3&mods=1&prepatched=1&autoplay=1&lobby=';
+    const springSource = 'https://gamebanana.com/mods/150813';
+    const launchers = [
+      {name:'Beginner Gym', group:'Spring Collab 2020', detail:'Direct start in the Beginner Gym with its tier maps and tutorials.', kind:'gym', href:springBase+'beginner', source:springSource, sourceName:'Spring Collab source'},
+      {name:'Intermediate Gym', group:'Spring Collab 2020', detail:'Direct start in the Intermediate Gym with its tier maps and tutorials.', kind:'gym', href:springBase+'intermediate', source:springSource, sourceName:'Spring Collab source'},
+      {name:'Advanced Gym', group:'Spring Collab 2020', detail:'Direct start in the Advanced Gym with its tier maps and tutorials.', kind:'gym', href:springBase+'advanced', source:springSource, sourceName:'Spring Collab source'},
+      {name:'Expert Gym', group:'Spring Collab 2020', detail:'Direct start in the Expert Gym with its tier maps and tutorials.', kind:'gym', href:springBase+'expert', source:springSource, sourceName:'Spring Collab source'},
+      {name:'Grandmaster Gym', group:'Spring Collab 2020', detail:'Direct start in the Grandmaster Gym with its tier maps and tutorials.', kind:'gym', href:springBase+'grandmaster', source:springSource, sourceName:'Spring Collab source'},
+      {name:'KoKoDoKo?', group:'Spring Collab 2020', detail:'Dedicated browser launcher for this Grandmaster map.', kind:'grandmaster', href:'https://a-faus.github.io/celeste-grandmaster-kokodoko/', source:'https://gamebanana.com/mods/150813', sourceName:'Spring Collab source'},
+      {name:'Forest of the Ancients', group:'Spring Collab 2020', detail:'Dedicated browser launcher for this Grandmaster map.', kind:'grandmaster', href:'https://a-faus.github.io/celeste-grandmaster-forest-of-the-ancients/', source:'https://gamebanana.com/mods/150813', sourceName:'Spring Collab source'},
+      {name:'Error 418', group:'Spring Collab 2020', detail:'Dedicated browser launcher for this Grandmaster map.', kind:'grandmaster', href:'https://a-faus.github.io/celeste-grandmaster-error-418/', source:'https://gamebanana.com/mods/150813', sourceName:'Spring Collab source'},
+      {name:'Aquatic Underground', group:'Spring Collab 2020', detail:'Dedicated browser launcher for this Grandmaster map.', kind:'grandmaster', href:'https://a-faus.github.io/celeste-grandmaster-aquatic-underground/', source:'https://gamebanana.com/mods/150813', sourceName:'Spring Collab source'},
+      {name:'Gem Garden', group:'Spring Collab 2020', detail:'Dedicated browser launcher for this Grandmaster map.', kind:'grandmaster', href:'https://a-faus.github.io/celeste-grandmaster-gem-garden/', source:'https://gamebanana.com/mods/150813', sourceName:'Spring Collab source'},
+      {name:'Fish Hell', group:'Spring Collab 2020', detail:'Dedicated browser launcher for this Grandmaster map.', kind:'grandmaster', href:'https://a-faus.github.io/celeste-grandmaster-fish-hell/', source:'https://gamebanana.com/mods/150813', sourceName:'Spring Collab source'},
+      {name:'Heart of the Storm', group:'Spring Collab 2020', detail:'Dedicated browser launcher for this Grandmaster map.', kind:'grandmaster', href:'https://a-faus.github.io/celeste-grandmaster-heart-of-the-storm/', source:'https://gamebanana.com/mods/150813', sourceName:'Spring Collab source'},
+      {name:'Crypt of the Kevins', group:'Spring Collab 2020', detail:'Dedicated browser launcher for this Grandmaster map.', kind:'grandmaster', href:'https://a-faus.github.io/celeste-grandmaster-crypt-of-the-kevins/', source:'https://gamebanana.com/mods/150813', sourceName:'Spring Collab source'},
+      {name:'Theo Hell', group:'Spring Collab 2020', detail:'Dedicated browser launcher for this Grandmaster map.', kind:'grandmaster', href:'https://a-faus.github.io/celeste-grandmaster-theo-hell/', source:'https://gamebanana.com/mods/150813', sourceName:'Spring Collab source'},
+      {name:'Ultra Difficult', group:'Expert map', detail:'A separate browser launcher for a very hard Celeste map.', kind:'grandmaster', href:'https://a-faus.github.io/celeste-ultra-difficult/', source:'https://github.com/a-faus/celeste-ultra-difficult', sourceName:'Launcher details'},
+      {name:'Hell Gym', group:'Practice gym', detail:'Dedicated browser launcher that enters Hell Gym after setup.', kind:'gym', href:'https://a-faus.github.io/celeste-hell-gym/', source:'https://gamebanana.com/mods/150464', sourceName:'GameBanana map page'},
+      {name:'Celeste Ranked', group:'Ranked mode', detail:'Dedicated browser launcher with the required Ranked mod set.', kind:'special', href:'https://a-faus.github.io/celeste-ranked/', source:'https://github.com/a-faus/celeste-ranked', sourceName:'Launcher details'},
+      {name:'Mauve (Old)', group:'Custom map', detail:'Dedicated browser launcher that enters Mauve (Old) after setup.', kind:'special', href:'https://a-faus.github.io/celeste-mauve-old/', source:'https://www.hardclears.com/maps/mauve-old', sourceName:'Map page'}
+    ];
+    const strawberry = [
+      ['Prologue Gym','Prologue'],['Beginner Gym','Beginner'],['Intermediate Gym','Intermediate'],
+      ['Advanced Gym','Advanced'],['Expert Gym','Expert'],['Grandmaster Gym','Grandmaster']
+    ];
+    const launchersRoot = document.querySelector('#launchers');
+    const strawberryRoot = document.querySelector('#strawberry');
+    const search = document.querySelector('#search');
+    const filters = [...document.querySelectorAll('[data-filter]')];
+    let filter = 'all';
+    function makeCard(item, disabled = false) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.dataset.kind = item.kind || 'gym';
+      card.dataset.search = `${item.name} ${item.group} ${item.detail}`.toLowerCase();
+      const tag = document.createElement('span'); tag.className='tag'; tag.textContent=item.group;
+      const heading = document.createElement('h3'); heading.textContent=item.name;
+      const detail = document.createElement('p'); detail.textContent=item.detail;
+      const actions = document.createElement('div'); actions.className='actions';
+      if (disabled) {
+        const status = document.createElement('span'); status.className='status'; status.textContent='Launcher in progress'; actions.append(status);
+      } else {
+        const play = document.createElement('a'); play.className='play'; play.href=item.href; play.target='_blank'; play.rel='noopener noreferrer'; play.textContent='Play'; actions.append(play);
+      }
+      if (item.source) { const source=document.createElement('a'); source.className='source'; source.href=item.source; source.target='_blank'; source.rel='noopener noreferrer'; source.textContent=item.sourceName || 'Source'; actions.append(source); }
+      card.append(tag,heading,detail,actions);
+      return card;
+    }
+    launchers.forEach(item => launchersRoot.append(makeCard(item)));
+    strawberry.forEach(([name,tier]) => strawberryRoot.append(makeCard({name,group:`Strawberry Jam · ${tier}`,detail:'Gym map verified in the current Strawberry Jam package. A separate browser launcher still needs to be built.',kind:'gym',source:'https://gamebanana.com/mods/424541',sourceName:'Official release'},true)));
+    document.querySelector('#launcher-count').textContent=String(launchers.length);
+    function update() {
+      const term=search.value.trim().toLowerCase();
+      document.querySelectorAll('.grid .card').forEach(card => {
+        const isActive=card.closest('#launchers');
+        card.hidden=(filter!=='all' && (!isActive || card.dataset.kind!==filter)) || !card.dataset.search.includes(term);
+      });
+    }
+    search.addEventListener('input',update);
+    filters.forEach(button=>button.addEventListener('click',()=>{
+      filter=button.dataset.filter;
+      filters.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+      update();
+    }));
+  </script>
+</body>
+</html>
